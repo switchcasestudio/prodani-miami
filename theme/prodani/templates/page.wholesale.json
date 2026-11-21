@@ -70,7 +70,7 @@
         "lede": "<p>Stock Personal Protein Cakes at your café, gym, studio or store. High protein, no added sugar, gluten free, and a grab-and-go dessert that fits how your customers actually eat.</p><p>Tell us about your business below and we'll put together pricing and a first order together.</p>",
         "steps_heading": "How it works",
         "form_anchor": "apply",
-        "form_heading": "Enquire about wholesale",
+        "form_heading": "Inquire about wholesale",
         "form_note": "Tell us a little about your business and we'll come back to you personally with pricing and lead times.",
         "program_label": "Wholesale",
         "org_label": "Business name",
@@ -79,7 +79,7 @@
         "volume_label": "Rough monthly volume",
         "volume": "Not sure yet, Under 50 cakes, 50-200 cakes, 200-500 cakes, 500+ cakes",
         "message_label": "Tell us about your business",
-        "button_label": "Send enquiry",
+        "button_label": "Send inquiry",
         "success_text": "Thanks, we'll be in touch shortly."
       }
     }

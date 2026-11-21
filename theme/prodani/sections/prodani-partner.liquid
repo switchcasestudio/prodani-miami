@@ -11,7 +11,7 @@
 
   The form is Shopify's native {% form 'contact' %}, so submissions land in the
   store's contact email with no app and no backend. A hidden `contact[program]`
-  field carries which page it came from, so wholesale and affiliate enquiries are
+  field carries which page it came from, so wholesale and affiliate inquiries are
   tellable apart in the inbox.
 {%- endcomment -%}
 
@@ -82,7 +82,7 @@
       </div>
     {%- endif -%}
 
-    {%- comment -%} Enquiry form {%- endcomment -%}
+    {%- comment -%} Inquiry form {%- endcomment -%}
     <div class="pd-partner__formwrap" id="{{ section.settings.form_anchor | default: 'apply' }}">
       <div class="pd-partner__formhead">
         <h2 class="pd-partner__sub">{{ section.settings.form_heading | escape }}</h2>
@@ -98,7 +98,7 @@
           <p class="pd-form__err">{{ form.errors | default_errors }}</p>
         {%- endif -%}
 
-        {%- comment -%} Tells wholesale and affiliate enquiries apart in the inbox. {%- endcomment -%}
+        {%- comment -%} Tells wholesale and affiliate inquiries apart in the inbox. {%- endcomment -%}
         <input type="hidden" name="contact[program]" value="{{ section.settings.program_label | escape }}">
 
         <label class="pd-field">
@@ -177,13 +177,13 @@
     { "type": "richtext", "id": "lede", "label": "Intro copy" },
     { "type": "header", "content": "How it works" },
     { "type": "text", "id": "steps_heading", "label": "Steps heading", "default": "How it works" },
-    { "type": "header", "content": "Enquiry form" },
+    { "type": "header", "content": "Inquiry form" },
     { "type": "text", "id": "form_anchor", "label": "Form anchor id", "default": "apply" },
     { "type": "text", "id": "form_heading", "label": "Form heading", "default": "Get in touch" },
     { "type": "text", "id": "form_note", "label": "Note under the form heading", "default": "Tell us a little about your business and we'll come back to you personally." },
     {
       "type": "text", "id": "program_label", "label": "Program name (hidden field)",
-      "info": "Sent with the enquiry so wholesale and affiliate submissions are tellable apart in the inbox.",
+      "info": "Sent with the inquiry so wholesale and affiliate submissions are tellable apart in the inbox.",
       "default": "Wholesale"
     },
     { "type": "text", "id": "org_label", "label": "Organisation field label", "default": "Business name" },
@@ -200,7 +200,7 @@
       "default": "Not sure yet, Under 50 cakes, 50-200 cakes, 200-500 cakes, 500+ cakes"
     },
     { "type": "text", "id": "message_label", "label": "Message field label", "default": "Tell us about your business" },
-    { "type": "text", "id": "button_label", "label": "Button label", "default": "Send enquiry" },
+    { "type": "text", "id": "button_label", "label": "Button label", "default": "Send inquiry" },
     { "type": "text", "id": "success_text", "label": "Success message", "default": "Thanks — we'll be in touch shortly." }
   ],
   "blocks": [

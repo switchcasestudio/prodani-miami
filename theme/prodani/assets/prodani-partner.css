@@ -1,5 +1,5 @@
 /* Partner programs (wholesale, distributors/affiliates). Tokens from prodani-tokens.css.
-   The enquiry form itself is .pd-form from prodani-contact.css — it carries its own dark
+   The inquiry form itself is .pd-form from prodani-contact.css — it carries its own dark
    panel background, so nothing here restyles it. */
 
 .pd-partner{ background:var(--cream); padding-block:clamp(40px,6vw,88px); }
@@ -46,7 +46,7 @@
 .pd-partner__step-body b{ font-family:var(--sans); font-weight:800; color:var(--cocoa); font-size:16px; }
 .pd-partner__step-body span{ font-size:14.5px; line-height:1.55; color:var(--ink-faint); }
 
-/* enquiry form */
+/* inquiry form */
 .pd-partner__formwrap{ margin-top:clamp(36px,5vw,68px); scroll-margin-top:90px; }
 .pd-partner__formhead{ max-width:620px; margin-bottom:16px; }
 .pd-partner__formnote{ margin:0; font-size:14.5px; line-height:1.55; color:var(--ink-faint); }
@@ -63,7 +63,7 @@
 /* ======================= Macro Bold (2026-11-10) =======================
    Wholesale + distributors. Selling points become ruled cells sharing borders, each
    led by its figure set huge and condensed; the steps are a ruled row with the step
-   number condensed; the enquiry form uses the square .pd-form from prodani-contact.css. */
+   number condensed; the inquiry form uses the square .pd-form from prodani-contact.css. */
 .pd-partner{ background:#fff; }
 .pd-partner__head{ max-width:1100px; padding-bottom:clamp(22px,2.4vw,32px); border-bottom:var(--rule) solid var(--line); }
 .pd-partner__head .pd-sec-title{ font-size:clamp(56px,8.4vw,140px); }
