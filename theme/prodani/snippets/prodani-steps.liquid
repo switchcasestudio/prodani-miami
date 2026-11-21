@@ -1,3 +1,14 @@
+{%- comment -%}
+  The order box stepper, inline (was assets/prodani-steps.js, deferred). Rendered by
+  main-product.liquid directly after the buy column closes, so it runs before the browser
+  paints the column. Deferred, it ran after first paint: the column painted with all three
+  steps (1,217px tall at 1150x1000), the script hid two (906px), and the gallery, which is
+  as tall as the buy column on desktop, shrank the cake with it: layout shift 0.11-0.25 on
+  every product page (SCS measurement 2026-11-20). Moses 2026-11-21: "A".
+  The share button's move onto the photo runs here too, for the same reason.
+{%- endcomment -%}
+<script>
+(function(){var s=document.querySelector('.product__info-container > share-button'),g=document.querySelector('.pd-gal--cut');if(s&&g){g.appendChild(s);}})();
 /* Prodani PDP: the order box, one step at a time, all inside one container.
    Round 3 (Moses 2026-11-19): "one screen at a time for the orders".
    Round 4 (Moses 2026-11-19): "help the user understand it ... step 1, select your size
@@ -156,6 +167,8 @@
   function start() {
     document.querySelectorAll('product-info .product__info-container').forEach(init);
   }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
-  else start();
+  // Inline, right after the buy column's markup (snippets/prodani-steps.liquid): the box is
+  // already in the DOM, so it runs now and the first paint is the stepper, not the no-JS column.
+  start();
 })();
+</script>

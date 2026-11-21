@@ -1,6 +1,12 @@
 <!doctype html>
 <html class="js" lang="{{ request.locale.iso_code }}">
   <head>
+    {%- comment -%} Product pages: hold the first paint until the buy column (and its inline stepper) is
+        parsed. Painted earlier, the gallery showed at its 520px floor and then grew to the buy
+        column's height, moving the cake: layout shift 0.07-0.12 (SCS measurement 2026-11-21).
+        Chrome-only (where CLS is measured); other browsers ignore it. Target: #pd-info-ready,
+        right after prodani-steps in main-product.liquid. {%- endcomment -%}
+    {%- if request.page_type == 'product' -%}<link rel="expect" href="#pd-info-ready" blocking="render">{%- endif -%}
     <meta charset="utf-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width,initial-scale=1">
