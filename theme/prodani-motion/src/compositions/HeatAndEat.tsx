@@ -12,6 +12,8 @@ const HeatWord: React.FC = () => {
   const f = useCurrentFrame() + S.cutAt;
   const { width: W, height: H } = useVideoConfig();
   const fs = Math.min(0.31 * W, 0.36 * H);
+  // Heating lines: capped by width so the longer line keeps a margin in 9:16 and 1:1.
+  const lf = Math.min(0.042 * Math.min(W, H), 0.035 * W);
   const so = 0.18 * fs; // stop size: the logo's stop/ascender ratio applied to the caps
   const unit = so / LOGO.stop.w; // px per logo unit, so the drop distance matches the Rise
 
@@ -53,8 +55,9 @@ const HeatWord: React.FC = () => {
 
   return (
     <AbsoluteFill style={{ backgroundColor: C.ink, alignItems: "center", justifyContent: "center" }}>
-      {/* The word is centred on its own; the placeholder line hangs below it, out of the flow,
-          so "EAT." re-centres on the frame (not on word + placeholder). */}
+      {/* The word is centred on its own; the heating lines hang below it, out of the flow,
+          so "EAT." re-centres on the frame (not on word + lines). The tray is aluminum, so
+          OUT OF THE TRAY is said first, as in HeatAndEatVector and HeatAndEatGrid. */}
       <div style={{ position: "relative", display: "flex", flexDirection: "column", alignItems: "center" }}>
         <div style={{ display: "flex", alignItems: "baseline", ...headline, color: C.white, fontSize: fs, lineHeight: 0.8 }}>
           {/* HEAT, with the steam above and the timer bar below */}
@@ -97,10 +100,12 @@ const HeatWord: React.FC = () => {
             }}
           />
         </div>
-        <div style={{ position: "absolute", top: "100%", left: "50%", translate: "-50% 0", whiteSpace: "nowrap", height: 0.07 * Math.min(W, H) * 1.4, marginTop: 0.42 * fs, overflow: "hidden" }}>
+        <div style={{ position: "absolute", top: "100%", left: "50%", translate: "-50% 0", whiteSpace: "nowrap", height: lf * 1.4 * 2, marginTop: 0.42 * fs, overflow: "hidden" }}>
           {labelOut ? null : (
-            <div style={{ ...label, color: C.white, fontSize: 0.042 * Math.min(W, H), lineHeight: 1.4, translate: `0px ${labelIn}%` }}>
-              {S.placeholder}
+            <div style={{ ...label, color: C.white, fontSize: lf, lineHeight: 1.4, textAlign: "center", translate: `0px ${labelIn}%` }}>
+              {S.trayLabel}
+              <br />
+              {S.microLabel}
             </div>
           )}
         </div>

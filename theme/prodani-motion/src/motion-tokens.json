@@ -185,7 +185,8 @@
       "keyFrame": 168,
       "photo": "pd-cut-chocolate.webp",
       "line": "HEAT AND EAT.",
-      "placeholder": "[HEATING DETAILS FROM DANI]"
+      "trayLabel": "OUT OF THE TRAY",
+      "microLabel": "5–10 SECONDS IN THE MICROWAVE"
     },
     "heatAndEatVector": {
       "$comment": "All-vector Heat and eat (no photos), version A. Frames at tempo.fps. The pair HEAT AND EAT is never split.",
