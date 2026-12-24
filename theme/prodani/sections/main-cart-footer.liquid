@@ -18,8 +18,25 @@
   }
 {%- endstyle -%}
 
+{%- comment -%}
+  Minimum order (Dani 2026-12-21: $40 across the site, cakes and PRO Pita count together).
+  Theme setting pd_min_order, whole dollars, on the cart total after discounts; 0 = off.
+  Below it: Check out is disabled, the express buttons are hidden and the totals box says
+  how much is missing. assets/prodani-min-order.js keeps that in step when a quantity
+  changes without a page load. The cart page is the only way into checkout on this
+  storefront (no drawer, no popup, no buy-now buttons); a typed /checkout link is not
+  covered here and needs a checkout rule in Shopify admin.
+{%- endcomment -%}
+{%- liquid
+  assign pd_min = settings.pd_min_order | default: 0 | times: 1
+  assign pd_min_cents = pd_min | times: 100
+  assign pd_below_min = false
+  if pd_min > 0 and cart.item_count > 0 and cart.total_price < pd_min_cents
+    assign pd_below_min = true
+  endif
+-%}
 <div
-  class="gradient color-{{ section.settings.color_scheme }}{% if cart == empty %} is-empty{% endif %}"
+  class="gradient color-{{ section.settings.color_scheme }}{% if cart == empty %} is-empty{% endif %}{% if pd_below_min %} is-below-min{% endif %}"
   id="main-cart-footer"
   data-id="{{ section.id }}"
 >
@@ -45,8 +62,15 @@
               {% render block %}
             {%- when 'subtotal' -%}
               <div class="js-contents" {{ block.shopify_attributes }}>
-                {%- comment -%} Inside .js-contents so Dawn re-renders it on every quantity change. {%- endcomment -%}
-                {%- render 'prodani-free-delivery', threshold: section.settings.free_delivery -%}
+                {%- comment -%} Inside .js-contents so Dawn re-renders it on every quantity change.
+                    Below the minimum order the cart says how much is missing; from there on it
+                    shows the free-delivery line. One progress line at a time. {%- endcomment -%}
+                {%- if pd_below_min -%}
+                  {%- render 'prodani-min-order', min: pd_min -%}
+                {%- else -%}
+                  {%- if pd_min > 0 -%}<span data-pd-min data-short="0" hidden></span>{%- endif -%}
+                  {%- render 'prodani-free-delivery', threshold: section.settings.free_delivery -%}
+                {%- endif -%}
                 <div>
                   {%- if cart.cart_level_discount_applications.size > 0 -%}
                     <ul class="discounts list-unstyled" role="list" aria-label="{{ 'customer.order.discount' | t }}">
@@ -113,7 +137,7 @@
                   id="checkout"
                   class="cart__checkout-button button"
                   name="checkout"
-                  {% if cart == empty %}
+                  {% if cart == empty or pd_below_min %}
                     disabled
                   {% endif %}
                   form="cart"
@@ -137,6 +161,9 @@
 </div>
 
 {%- render 'prodani-cart-bar' -%}
+{%- if pd_min > 0 -%}
+  <script src="{{ 'prodani-min-order.js' | asset_url }}" defer="defer"></script>
+{%- endif -%}
 
 {% schema %}
 {

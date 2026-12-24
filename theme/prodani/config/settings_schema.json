@@ -1435,6 +1435,13 @@
         "default": false
       },
       {
+        "type": "number",
+        "id": "pd_min_order",
+        "label": "Minimum order ($)",
+        "info": "Check out stays off on the cart page until the cart total reaches this amount. 0 or empty turns it off. This is the storefront rule only: a checkout rule in Shopify admin (an app) is what stops an order placed by direct link.",
+        "default": 40
+      },
+      {
         "type": "header",
         "content": "t:settings_schema.cart.settings.cart_drawer.header"
       },

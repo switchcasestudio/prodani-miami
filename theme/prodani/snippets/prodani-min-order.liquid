@@ -1,0 +1,17 @@
+{%- comment -%}
+  Minimum order line in the cart totals box (see sections/main-cart-footer.liquid).
+  Rendered only while the cart is below the minimum. min: whole dollars.
+  data-short="1" is what assets/prodani-min-order.js reads to keep Check out disabled.
+{%- endcomment -%}
+{%- liquid
+  assign m_cents = min | times: 100
+  assign left = m_cents | minus: cart.total_price
+  assign pct = cart.total_price | times: 100 | divided_by: m_cents
+-%}
+<div class="pd-free pd-min" role="status" data-pd-min data-short="1" data-min="{{ min }}">
+  <p class="pd-free__msg">
+    <b>${{ min }} minimum order.</b> Add <b>{{ left | money }}</b> more to check out.
+    <a class="pd-min__link" href="{{ routes.all_products_collection_url }}">Add more</a>
+  </p>
+  <div class="pd-free__bar" aria-hidden="true"><span style="width:{{ pct }}%"></span></div>
+</div>

@@ -436,3 +436,12 @@ cart-items:not(.is-empty) .pd-cart-recover{ display:none; }
 
 /* the free-delivery line sits inside the ruled totals box, which has no padding of its own */
 #main-cart-footer .pd-free{ margin:0; padding:14px 20px; border-bottom:var(--rule) solid var(--line); }
+
+/* ---- minimum order (2026-12-21) ----
+   Below the minimum the totals box says how much is missing, Check out is disabled and
+   the express buttons are hidden. Same line and bar as the free-delivery progress. */
+#main-cart-footer .pd-min{ background:var(--butter); }
+#main-cart-footer .pd-min__link{ margin-left:6px; color:var(--cocoa); font-weight:800; text-decoration:underline; text-underline-offset:3px; white-space:nowrap; }
+#main-cart-footer .pd-min__link:hover{ color:var(--berry); }
+#main-cart-footer.is-below-min .cart__dynamic-checkout-buttons{ display:none; }
+#main-cart-footer .cart__checkout-button[disabled]{ opacity:.45; cursor:not-allowed; }

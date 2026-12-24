@@ -22,4 +22,14 @@
     </svg>
     Freshly baked in Miami
   </li>
+  {%- comment -%} Minimum order (theme setting pd_min_order; 0 = off). Said here so the cart is not the first place a shopper hears of it. {%- endcomment -%}
+  {%- assign pd_min = settings.pd_min_order | default: 0 | times: 1 -%}
+  {%- if pd_min > 0 -%}
+  <li>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+      <path d="M5 8h14l-1.2 11H6.2z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/>
+    </svg>
+    ${{ pd_min }} minimum order
+  </li>
+  {%- endif -%}
 </ul>

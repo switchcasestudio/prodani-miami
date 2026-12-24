@@ -24,7 +24,7 @@
         "bread": {
           "type": "filter",
           "settings": {
-            "collection": "",
+            "collection": "bread",
             "label": "Bread",
             "soon_link": "",
             "soon_label": "Soon"

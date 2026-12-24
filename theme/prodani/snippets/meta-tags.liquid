@@ -49,7 +49,7 @@
   # which WhatsApp won't preview, and Shopify's CDN won't convert PNG to JPG for crawlers.
   # Cards are built from the flavor map (name, colours, cutout) + price + macros; rebuild when those change.
   # Add a handle here when its og-<handle>.jpg asset is uploaded.
-  assign og_cards = 'banana-bread-copy,carrot-cake,cinnamon-apple-cake-copy,dubai-dream-cake-copy,moist-chocolate-fudge-cake-copy,personal-chocolate-fudge-cake-copy,personal-hazelnuts-cake' | split: ','
+  assign og_cards = 'banana-bread-copy,carrot-cake,cinnamon-apple-cake-copy,dubai-dream-cake-copy,moist-chocolate-fudge-cake-copy,personal-chocolate-fudge-cake-copy,personal-hazelnuts-cake,pro-pita' | split: ','
   assign og_card_handle = ''
   if request.page_type == 'product'
     assign og_card_handle = product.handle

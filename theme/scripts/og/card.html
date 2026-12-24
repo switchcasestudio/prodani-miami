@@ -41,6 +41,8 @@ const F=[
  {h:'banana-bread-copy',n:['Banana','Bread'],c:'#8F6A0E',bg:'#FBEEC2',img:'pd-cut-banana.webp',tall:1,m:['16g protein','160 cal','11g sugar'],p:'$36.99'},
  {h:'cinnamon-apple-cake-copy',n:['Cinnamon','Apple'],c:'#94602C',bg:'#F6E4CC',img:'pd-cut-apple.webp',tall:1,m:['15g protein','120 cal','5g sugar'],p:'$38.99'},
  {h:'carrot-cake',n:['Carrot','Cake'],c:'#B9560F',bg:'#FBE2C9',img:'pd-cut-carrot.webp',tall:1,m:['15g protein','100 cal','3g sugar'],p:'$36.99'},
+ /* PRO Pita (2026-12-21): calories lead, not protein; aqua panel; its own figure, label, price line and stamp. */
+ {h:'pro-pita',n:['PRO','Pita'],c:'#12706C',bg:'#D5EFEC',img:'pd-cut-pita.webp',tall:0,big:'~110',unit:'',lbl:'Calories per pita · sprouted spelt',pl:'5 pitas',p:'$7.99',st:'Coming<br>soon',panel:'#D5EFEC'},
 ];
 const i=new URLSearchParams(location.search).get('i');
 if(i==='home'){
@@ -53,16 +55,16 @@ if(i==='home'){
  </div>`;
 }else{
  const f=F[+i];
- const pr=f.m[0].split('g')[0], rest=f.m.slice(1).join(' · ');
+ const pr=f.big||f.m[0].split('g')[0], rest=f.m?f.m.slice(1).join(' · '):'';
  document.body.innerHTML=`<div class="card">
-  <div class="panel"></div>
+  <div class="panel"${f.panel?` style="background:${f.panel}"`:''}></div>
   <div class="art ${f.tall?'tall':''}"><img src="../../prodani/assets/${f.img}" alt=""></div>
   <div class="wm"><img src="../../prodani/assets/prodani-logo.svg" alt="prodani"></div>
-  <div class="big d">${pr}<small>g</small></div>
-  <div class="big-l lbl">Protein · ${rest}</div>
+  <div class="big d">${pr}<small>${f.unit===undefined?'g':f.unit}</small></div>
+  <div class="big-l lbl">${f.lbl||('Protein · '+rest)}</div>
   <h1 class="title name d ${(f.n[0]+f.n[1]).length>13?"long":""}">${f.n[0]} ${f.n[1]}</h1>
-  <div class="price">5-pack <b>${f.p}</b></div>
-  <div class="stamp">No added<br>sugar</div>
+  <div class="price">${f.pl||'5-pack'} <b>${f.p}</b></div>
+  <div class="stamp">${f.st||'No added<br>sugar'}</div>
  </div>`;
 }
 document.title=i==='home'?'home':F[+i].h;

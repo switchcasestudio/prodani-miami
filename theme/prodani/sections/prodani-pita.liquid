@@ -1,0 +1,478 @@
+{%- comment -%}
+  PRO Pita product page (2026-12-21, Dani's email of the same day + her deck "PRO Pita").
+  Used by templates/product.pro-pita.json. One page, two states:
+
+    mode = soon  Coming soon: no cart, the action is a notify-me email (native customer
+                 form, customer tag `pro-pita-waitlist`). This is the launch state.
+    mode = sell  Quantity + Add to cart through Dawn's product-form, shown only when the
+                 product is in stock. Switch it in the theme editor on launch day.
+
+  All copy lives in the section settings and blocks, so it is edited in the theme editor.
+  The price reads from the Shopify product when this page is that product
+  (handle = product_handle); otherwise the price setting is shown (lets the page be
+  previewed with ?view=pro-pita on any product before the pita product exists).
+
+  Claims are Dani's own list. Nutrition figures are her recipe estimates and are marked
+  as estimated. Not here on purpose: "gluten free" (spelt is wheat), any protein claim,
+  the deck's package mock-ups (their printed claims do not match the product).
+
+  The page gallery is section content (photo blocks: a picked image, else a bundled
+  asset). The product's own media in admin is used by cards, cart and search only.
+{%- endcomment -%}
+
+{{ 'prodani-pita.css' | asset_url | stylesheet_tag }}
+
+{%- liquid
+  assign own = false
+  if product != blank and product.handle == section.settings.product_handle
+    assign own = true
+  endif
+
+  assign selling = false
+  if section.settings.mode == 'sell' and product != blank and product.available
+    assign selling = true
+  endif
+
+  assign title = section.settings.heading | default: product.title | default: 'PRO Pita'
+  assign price = section.settings.price
+  if own
+    assign price = product.price | money
+  endif
+
+  assign min_order = settings.pd_min_order | default: 0 | times: 1
+  assign photos = section.blocks | where: 'type', 'photo'
+  assign benefits = section.blocks | where: 'type', 'benefit'
+  assign details = section.blocks | where: 'type', 'detail'
+  assign nut_rows = section.settings.nutrition | newline_to_br | split: '<br />'
+  assign ideas = section.settings.fill_ideas | split: ','
+  assign form_id = 'pd-pita-form-' | append: section.id
+-%}
+
+<div class="pd-pita" style="--pita-bg:{{ section.settings.tint | default: '#D5EFEC' }};--pita-ink:{{ section.settings.tint_ink | default: '#12706C' }}">
+  <div class="pd-wrap">
+    {%- if request.page_type == 'product' -%}{% render 'prodani-breadcrumbs' %}{%- endif -%}
+
+    {%- comment -%} ---------- product frame: gallery + buy column ---------- {%- endcomment -%}
+    <div class="pd-pita__frame">
+      <div class="pd-pita__gal">
+        <div class="pd-pita__stage">
+          {%- if section.settings.figure != blank -%}
+            <p class="pd-pita__ghost" aria-hidden="true">{{ section.settings.figure | escape }}</p>
+          {%- endif -%}
+          {%- if section.settings.figure_label != blank -%}
+            <p class="pd-pita__stage-label">{{ section.settings.figure_label | escape }}</p>
+          {%- endif -%}
+          {%- if section.settings.hero_image != blank -%}
+            {{ section.settings.hero_image | image_url: width: 1600
+               | image_tag: class: 'pd-pita__cut', loading: 'eager', fetchpriority: 'high',
+                 widths: '600, 900, 1200, 1600', sizes: '(min-width: 900px) 46vw, 92vw',
+                 alt: section.settings.hero_alt }}
+          {%- else -%}
+            <img class="pd-pita__cut" src="{{ 'pd-cut-pita.webp' | asset_url }}" width="1600" height="947"
+                 alt="{{ section.settings.hero_alt | escape }}" loading="eager" fetchpriority="high">
+          {%- endif -%}
+        </div>
+
+        {%- if photos.size > 0 -%}
+          <ul class="pd-pita__thumbs" data-pd-pita-thumbs aria-label="More photos">
+            {%- for block in photos -%}
+              {%- liquid
+                assign full = blank
+                assign thumb = blank
+                if block.settings.image != blank
+                  assign full = block.settings.image | image_url: width: 1600
+                  assign thumb = block.settings.image | image_url: width: 600
+                elsif block.settings.bundled != 'none'
+                  assign file = 'prodani-pita-' | append: block.settings.bundled | append: '.jpg'
+                  assign full = file | asset_url
+                  assign thumb = file | asset_img_url: '600x'
+                endif
+              -%}
+              {%- if full != blank -%}
+                <li {{ block.shopify_attributes }}>
+                  <a class="pd-pita__thumb" href="{{ full }}" data-pd-pita-photo aria-label="View photo: {{ block.settings.alt | escape }}">
+                    <img src="{{ thumb }}" width="600" height="750" alt="{{ block.settings.alt | escape }}" loading="lazy">
+                  </a>
+                </li>
+              {%- endif -%}
+            {%- endfor -%}
+          </ul>
+        {%- endif -%}
+      </div>
+
+      <div class="pd-pita__info">
+        <p class="pd-pita__tags">
+          {%- unless selling -%}
+            {%- if section.settings.soon_label != blank -%}<span class="pd-tag pd-tag--berry">{{ section.settings.soon_label | escape }}</span>{%- endif -%}
+          {%- endunless -%}
+          {%- if section.settings.tag != blank -%}<span class="pd-tag">{{ section.settings.tag | escape }}</span>{%- endif -%}
+        </p>
+
+        <h1 class="pd-pita__title">{{ title | escape }}</h1>
+        {%- if section.settings.subtitle != blank -%}
+          <p class="pd-pita__sub">{{ section.settings.subtitle | escape }}</p>
+        {%- endif -%}
+
+        <p class="pd-pita__price">
+          <span class="pd-pita__price-n">{{ price }}</span>
+          {%- if section.settings.pack_tag != blank -%}<span class="pd-pita__price-tag">{{ section.settings.pack_tag | escape }}</span>{%- endif -%}
+        </p>
+        {%- if section.settings.pack_note != blank -%}
+          <p class="pd-pita__pack">{{ section.settings.pack_note | escape }}</p>
+        {%- endif -%}
+
+        {%- if section.settings.lede != blank -%}
+          <p class="pd-pita__lede">{{ section.settings.lede | escape }}</p>
+        {%- endif -%}
+        {%- if section.settings.description != blank -%}
+          <div class="pd-rte pd-pita__desc">{{ section.settings.description }}</div>
+        {%- endif -%}
+
+        {%- if selling -%}
+          {%- comment -%} ---------- selling: quantity + add to cart ---------- {%- endcomment -%}
+          <div class="pd-pita__box" id="notify">
+            <p class="pd-pita__box-eyebrow">{{ section.settings.buy_eyebrow | escape }}</p>
+            <div class="pd-pita__qty">
+              <label for="pd-pita-qty">Packs</label>
+              <input id="pd-pita-qty" class="pd-pita__qty-input" type="number" name="quantity" form="{{ form_id }}"
+                     value="1" min="1" step="1" inputmode="numeric">
+            </div>
+            {%- render 'buy-buttons', block: blank, product: product, product_form_id: form_id, section_id: section.id, show_pickup_availability: false -%}
+            {%- if min_order > 0 and section.settings.min_note_sell != blank -%}
+              <p class="pd-pita__min">{{ section.settings.min_note_sell | replace: '[min]', min_order | escape }}</p>
+            {%- endif -%}
+          </div>
+        {%- else -%}
+          {%- comment -%} ---------- coming soon: notify me ---------- {%- endcomment -%}
+          <div class="pd-pita__box" id="notify">
+            <p class="pd-pita__box-eyebrow">{{ section.settings.notify_eyebrow | escape }}</p>
+            <h2 class="pd-pita__box-title">{{ section.settings.notify_heading | escape }}</h2>
+            {%- form 'customer', class: 'pd-pita__form', id: 'pd-pita-notify' -%}
+              <input type="hidden" name="contact[tags]" value="{{ section.settings.tags | default: 'pro-pita-waitlist' | escape }}">
+              <label for="pd-pita-email" class="pd-pita__form-label">{{ section.settings.notify_label | escape }}</label>
+              <div class="pd-pita__form-row">
+                <input id="pd-pita-email" type="email" name="contact[email]" placeholder="{{ section.settings.notify_placeholder | escape }}" autocomplete="email" required>
+                <button type="submit" class="pd-btn">{{ section.settings.notify_button | escape }}</button>
+              </div>
+              {%- if form.posted_successfully? -%}
+                <p class="pd-pita__form-ok" role="status">{{ section.settings.notify_success | escape }}</p>
+              {%- elsif form.errors -%}
+                <p class="pd-pita__form-err" role="alert">{{ form.errors | default_errors }}</p>
+              {%- endif -%}
+            {%- endform -%}
+            {%- if min_order > 0 and section.settings.min_note_soon != blank -%}
+              <p class="pd-pita__min">{{ section.settings.min_note_soon | replace: '[min]', min_order | escape }}</p>
+            {%- endif -%}
+          </div>
+        {%- endif -%}
+
+        {%- if section.settings.macros != blank -%}
+          {%- assign macros = section.settings.macros | split: ',' -%}
+          <ul class="pd-pita__macros" aria-label="{{ section.settings.macros_note | default: 'Per pita' | escape }}">
+            {%- for m in macros -%}
+              {%- assign parts = m | strip | split: '|' -%}
+              <li><b>{{ parts[0] | strip | escape }}</b> <span>{{ parts[1] | strip | escape }}</span></li>
+            {%- endfor -%}
+          </ul>
+          {%- if section.settings.macros_note != blank -%}
+            <p class="pd-pita__macros-note">{{ section.settings.macros_note | escape }}</p>
+          {%- endif -%}
+        {%- endif -%}
+      </div>
+    </div>
+    {%- comment -%} theme.liquid holds first paint on product pages until this id is parsed. {%- endcomment -%}
+    <span id="pd-info-ready" hidden></span>
+
+    {%- comment -%} ---------- benefits ---------- {%- endcomment -%}
+    {%- if benefits.size > 0 -%}
+      <section class="pd-pita__why" aria-labelledby="pd-pita-why">
+        <div class="pd-sec-head">
+          <h2 class="pd-sec-title" id="pd-pita-why">{{ section.settings.why_heading | escape }}</h2>
+          {%- if section.settings.why_note != blank -%}<span class="pd-eyebrow">{{ section.settings.why_note | escape }}</span>{%- endif -%}
+        </div>
+        <ul class="pd-pita__benefits">
+          {%- for block in benefits -%}
+            <li class="pd-pita__benefit{% if block.settings.highlight %} is-hl{% endif %}" {{ block.shopify_attributes }}>
+              <p class="pd-pita__benefit-fig">{{ block.settings.figure | escape }}</p>
+              <h3 class="pd-pita__benefit-title">{{ block.settings.title | escape }}</h3>
+              {%- if block.settings.text != blank -%}<p class="pd-pita__benefit-text">{{ block.settings.text | escape }}</p>{%- endif -%}
+            </li>
+          {%- endfor -%}
+        </ul>
+      </section>
+    {%- endif -%}
+
+    {%- comment -%} ---------- the pocket ---------- {%- endcomment -%}
+    {%- if section.settings.pocket_heading != blank -%}
+      <section class="pd-pita__pocket">
+        <div class="pd-pita__pocket-media">
+          {%- if section.settings.pocket_image != blank -%}
+            {{ section.settings.pocket_image | image_url: width: 1400
+               | image_tag: loading: 'lazy', widths: '500, 800, 1100, 1400', sizes: '(min-width: 900px) 44vw, 92vw',
+                 alt: section.settings.pocket_alt }}
+          {%- else -%}
+            <img src="{{ 'prodani-pita-pocket.jpg' | asset_img_url: '1100x' }}" width="1100" height="1375"
+                 alt="{{ section.settings.pocket_alt | escape }}" loading="lazy">
+          {%- endif -%}
+        </div>
+        <div class="pd-pita__pocket-copy">
+          {%- if section.settings.pocket_eyebrow != blank -%}<p class="pd-eyebrow">{{ section.settings.pocket_eyebrow | escape }}</p>{%- endif -%}
+          <h2 class="pd-pita__h2">{{ section.settings.pocket_heading | newline_to_br }}</h2>
+          {%- if section.settings.pocket_text != blank -%}
+            <div class="pd-rte pd-pita__pocket-text">{{ section.settings.pocket_text }}</div>
+          {%- endif -%}
+          {%- if ideas.size > 0 and section.settings.fill_ideas != blank -%}
+            {%- if section.settings.fill_label != blank -%}<p class="pd-pita__ideas-label">{{ section.settings.fill_label | escape }}</p>{%- endif -%}
+            <ul class="pd-pita__ideas">
+              {%- for i in ideas -%}
+                {%- assign idea = i | strip -%}
+                {%- if idea != blank -%}<li>{{ idea | escape }}</li>{%- endif -%}
+              {%- endfor -%}
+            </ul>
+          {%- endif -%}
+        </div>
+      </section>
+    {%- endif -%}
+
+    {%- comment -%} ---------- details + nutrition ---------- {%- endcomment -%}
+    <section class="pd-pita__facts" aria-label="Product details">
+      {%- if details.size > 0 -%}
+        <div class="pd-pita__details">
+          {%- for block in details -%}
+            <details class="pd-pita__detail"{% if block.settings.open %} open{% endif %} {{ block.shopify_attributes }}>
+              <summary><h2>{{ block.settings.title | escape }}</h2><span class="pd-pita__chev" aria-hidden="true"></span></summary>
+              <div class="pd-pita__detail-body{% if block.settings.warn %} is-warn{% endif %}">{{ block.settings.text }}</div>
+            </details>
+          {%- endfor -%}
+        </div>
+      {%- endif -%}
+
+      {%- if section.settings.nutrition != blank -%}
+        <div class="pd-pita__nut">
+          <div class="pd-pita__nut-side">
+            {%- if section.settings.nut_serving != blank -%}<p class="pd-eyebrow">{{ section.settings.nut_serving | escape }}</p>{%- endif -%}
+            <h2 class="pd-pita__nut-title">{{ section.settings.nut_heading | escape }}</h2>
+            {%- if section.settings.nut_flag != blank -%}
+              <p class="pd-pita__nut-flag"><span class="pd-tag pd-tag--pink">{{ section.settings.nut_flag | escape }}</span></p>
+            {%- endif -%}
+            {%- if section.settings.nut_note != blank -%}
+              <p class="pd-pita__nut-note">{{ section.settings.nut_note | escape }}</p>
+            {%- endif -%}
+          </div>
+          <div class="pd-pita__nut-main">
+            <table class="pd-pita__table">
+              <caption class="visually-hidden">{{ section.settings.nut_heading | escape }}, {{ section.settings.nut_flag | escape }}: {{ title | escape }}</caption>
+              <thead class="visually-hidden"><tr><th scope="col">Nutrient</th><th scope="col">Amount</th></tr></thead>
+              <tbody>
+                {%- for row in nut_rows -%}
+                  {%- liquid
+                    assign cols = row | strip | split: '|'
+                    assign name = cols[0] | strip
+                    if name == blank
+                      continue
+                    endif
+                    assign amount = cols[1] | strip
+                    assign flag = cols[2] | strip
+                  -%}
+                  <tr{% if flag != blank %} class="is-{{ flag | escape }}"{% endif %}>
+                    <th scope="row">{{ name | escape }}</th>
+                    <td>{{ amount | escape }}</td>
+                  </tr>
+                {%- endfor -%}
+              </tbody>
+            </table>
+            {%- if section.settings.nut_foot != blank -%}
+              <p class="pd-pita__nut-foot">{{ section.settings.nut_foot | escape }}</p>
+            {%- endif -%}
+          </div>
+        </div>
+      {%- endif -%}
+    </section>
+  </div>
+
+  {%- comment -%} ---------- closing band ---------- {%- endcomment -%}
+  {%- if section.settings.close_heading != blank -%}
+    <section class="pd-pita__close">
+      <div class="pd-wrap pd-pita__close-in">
+        <div>
+          <h2 class="pd-pita__close-title">{{ section.settings.close_heading | newline_to_br }}</h2>
+          {%- if section.settings.close_text != blank -%}<p class="pd-pita__close-text">{{ section.settings.close_text | escape }}</p>{%- endif -%}
+        </div>
+        <div class="pd-pita__close-ctas">
+          {%- if section.settings.close_button != blank -%}
+            <a class="pd-btn" href="#notify">{% if selling %}{{ section.settings.close_button_sell | default: section.settings.close_button | escape }}{% else %}{{ section.settings.close_button | escape }}{% endif %}</a>
+          {%- endif -%}
+          {%- if section.settings.close_link_label != blank and section.settings.close_link != blank -%}
+            <a class="pd-btn pd-btn--ghost" href="{{ section.settings.close_link }}">{{ section.settings.close_link_label | escape }}</a>
+          {%- endif -%}
+        </div>
+      </div>
+    </section>
+  {%- endif -%}
+
+  {%- comment -%} Photo viewer. Without JS each thumbnail is a plain link to the full photo. {%- endcomment -%}
+  <dialog class="pd-pita__lb" data-pd-pita-lb aria-label="Photo">
+    <button type="button" class="pd-pita__lb-x" data-pd-pita-close aria-label="Close">&times;</button>
+    <button type="button" class="pd-pita__lb-nav pd-pita__lb-nav--prev" data-pd-pita-step="-1" aria-label="Previous photo">&larr;</button>
+    <button type="button" class="pd-pita__lb-nav pd-pita__lb-nav--next" data-pd-pita-step="1" aria-label="Next photo">&rarr;</button>
+  </dialog>
+</div>
+
+{%- if own -%}
+  <script type="application/ld+json">{{ product | structured_data }}</script>
+{%- endif -%}
+{%- if selling -%}
+  <script src="{{ 'product-form.js' | asset_url }}" defer="defer"></script>
+{%- endif -%}
+
+<script>
+  (function () {
+    var root = document.currentScript.previousElementSibling;
+    while (root && !(root.classList && root.classList.contains('pd-pita'))) root = root.previousElementSibling;
+    if (!root) return;
+    var lb = root.querySelector('[data-pd-pita-lb]');
+    var links = [].slice.call(root.querySelectorAll('[data-pd-pita-photo]'));
+    if (!lb || !links.length || typeof lb.showModal !== 'function') return;
+    var img = document.createElement('img');
+    img.className = 'pd-pita__lb-img';
+    img.alt = '';
+    lb.insertBefore(img, lb.querySelector('.pd-pita__lb-nav--next'));
+    var at = 0;
+    function show(i) {
+      at = (i + links.length) % links.length;
+      var t = links[at].querySelector('img');
+      img.src = links[at].href;
+      img.alt = t ? t.alt : '';
+    }
+    links.forEach(function (a, i) {
+      a.addEventListener('click', function (e) { e.preventDefault(); show(i); lb.showModal(); });
+    });
+    lb.addEventListener('click', function (e) {
+      var step = e.target.closest('[data-pd-pita-step]');
+      if (step) { show(at + Number(step.getAttribute('data-pd-pita-step'))); return; }
+      if (e.target === lb || e.target.closest('[data-pd-pita-close]')) lb.close();
+    });
+    lb.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowRight') show(at + 1);
+      if (e.key === 'ArrowLeft') show(at - 1);
+    });
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "PRO Pita page",
+  "tag": "section",
+  "class": "pd-section",
+  "settings": [
+    {
+      "type": "select", "id": "mode", "label": "State",
+      "info": "Coming soon shows the notify-me form. Selling shows quantity and Add to cart, and only when the product is in stock.",
+      "options": [{ "value": "soon", "label": "Coming soon (notify me)" }, { "value": "sell", "label": "Selling (add to cart)" }],
+      "default": "soon"
+    },
+    { "type": "text", "id": "product_handle", "label": "Product handle", "info": "The price is read from this product. On any other product the price below is shown.", "default": "pro-pita" },
+    { "type": "header", "content": "Top" },
+    { "type": "text", "id": "soon_label", "label": "Status tag", "default": "Coming soon" },
+    { "type": "text", "id": "tag", "label": "Second tag", "default": "New" },
+    { "type": "text", "id": "heading", "label": "Title", "default": "PRO Pita" },
+    { "type": "text", "id": "subtitle", "label": "Line under the title", "default": "Sprouted whole spelt pita bread" },
+    { "type": "text", "id": "price", "label": "Price (shown when the page is not the pita product)", "default": "$7.99" },
+    { "type": "text", "id": "pack_tag", "label": "Tag beside the price", "default": "For 5 pitas" },
+    { "type": "text", "id": "pack_note", "label": "Pack line", "default": "5 pitas per pack. About 8.8 oz (250 g)." },
+    { "type": "text", "id": "lede", "label": "First line", "default": "Meet your new everyday favorite." },
+    { "type": "richtext", "id": "description", "label": "Description", "default": "<p>Soft, fluffy, and incredibly satisfying, PRO Pita is made with 100% sprouted whole spelt flour, psyllium husk, and just a few simple ingredients.</p>" },
+    { "type": "text", "id": "macros", "label": "Figures row", "info": "Comma separated, each as figure|label.", "default": "~110|calories, ~5g|fiber, 0g|added sugar" },
+    { "type": "text", "id": "macros_note", "label": "Figures note", "default": "Per pita, estimated" },
+    { "type": "header", "content": "Hero picture" },
+    { "type": "image_picker", "id": "hero_image", "label": "Cut-out picture", "info": "Transparent background. Empty = the bundled pita stack." },
+    { "type": "text", "id": "hero_alt", "label": "Picture alt text", "default": "Two stacks of PRO Pita sprouted whole spelt pita bread" },
+    { "type": "text", "id": "figure", "label": "Big figure behind the picture", "default": "110" },
+    { "type": "text", "id": "figure_label", "label": "Figure label", "default": "About 110 calories per pita" },
+    { "type": "color", "id": "tint", "label": "Tint", "default": "#D5EFEC" },
+    { "type": "color", "id": "tint_ink", "label": "Tint accent", "default": "#12706C" },
+    { "type": "header", "content": "Notify me (coming soon)" },
+    { "type": "text", "id": "notify_eyebrow", "label": "Eyebrow", "default": "Coming soon" },
+    { "type": "text", "id": "notify_heading", "label": "Heading", "default": "Be first to know" },
+    { "type": "text", "id": "notify_label", "label": "Label", "default": "Leave your email and we will write the day PRO Pita is ready to order." },
+    { "type": "text", "id": "notify_placeholder", "label": "Placeholder", "default": "Your email" },
+    { "type": "text", "id": "notify_button", "label": "Button", "default": "Notify me" },
+    { "type": "text", "id": "notify_success", "label": "Success message", "default": "You're on the list. We will email you when PRO Pita is ready." },
+    { "type": "text", "id": "tags", "label": "Customer tag", "info": "Applied to the customer in Shopify so the waitlist is filterable.", "default": "pro-pita-waitlist" },
+    { "type": "text", "id": "min_note_soon", "label": "Minimum order line (coming soon)", "info": "[min] = the minimum order from Theme settings. Hidden when the minimum is 0.", "default": "At launch, order PRO Pita together with our protein cakes to reach the $[min] minimum order." },
+    { "type": "header", "content": "Add to cart (selling)" },
+    { "type": "text", "id": "buy_eyebrow", "label": "Eyebrow", "default": "Pack of 5 pitas" },
+    { "type": "text", "id": "min_note_sell", "label": "Minimum order line (selling)", "default": "$[min] minimum order. Add protein cakes to reach it." },
+    { "type": "header", "content": "Benefits" },
+    { "type": "text", "id": "why_heading", "label": "Heading", "default": "Why PRO Pita" },
+    { "type": "text", "id": "why_note", "label": "Note", "default": "Simple on purpose" },
+    { "type": "header", "content": "The pocket" },
+    { "type": "text", "id": "pocket_eyebrow", "label": "Eyebrow", "default": "A real pocket" },
+    { "type": "textarea", "id": "pocket_heading", "label": "Heading", "default": "Made for\nfilling." },
+    { "type": "richtext", "id": "pocket_text", "label": "Text", "default": "<p>Perfect for sandwiches, dipping, or enjoying warm with your favorite toppings.</p><p>All the comfort of fresh pita, made with ingredients you can feel good about.</p>" },
+    { "type": "text", "id": "fill_label", "label": "Ideas label", "default": "Try it with" },
+    { "type": "text", "id": "fill_ideas", "label": "Ideas (comma separated)", "default": "Avocado and egg, Chicken and vegetables, Tuna and vegetables, Hummus and dips, Mini pita pizza" },
+    { "type": "image_picker", "id": "pocket_image", "label": "Photo", "info": "Empty = the bundled filled-pocket photo." },
+    { "type": "text", "id": "pocket_alt", "label": "Photo alt text", "default": "A hand holding a PRO Pita filled with chicken, tomato and tahini" },
+    { "type": "header", "content": "Nutrition" },
+    { "type": "text", "id": "nut_serving", "label": "Serving line", "default": "Per pita, about 50 g" },
+    { "type": "text", "id": "nut_heading", "label": "Heading", "default": "Nutrition facts" },
+    { "type": "text", "id": "nut_flag", "label": "Flag", "default": "Estimated" },
+    { "type": "textarea", "id": "nut_note", "label": "Note beside the table", "default": "These figures are estimated from the recipe and are not yet laboratory verified. The verified Nutrition Facts will replace them." },
+    { "type": "textarea", "id": "nutrition", "label": "Rows", "info": "One row per line: name | amount | hl or sub (optional).", "default": "Serving size | 1 pita (about 50 g)\nCalories | ~110 | hl\nTotal Fat | ~1g\nTotal Carbohydrate | ~19g\nDietary Fiber | ~5g | sub\nAdded Sugars | 0g | sub\nProtein | ~5g" },
+    { "type": "text", "id": "nut_foot", "label": "Line under the table", "default": "~ means approximate. Estimated values, pending verification." },
+    { "type": "header", "content": "Closing band" },
+    { "type": "textarea", "id": "close_heading", "label": "Heading", "default": "Be first\nto try it." },
+    { "type": "text", "id": "close_text", "label": "Text", "default": "PRO Pita is almost here. Until then, the protein cakes are ready to order." },
+    { "type": "text", "id": "close_button", "label": "Button (coming soon)", "default": "Notify me" },
+    { "type": "text", "id": "close_button_sell", "label": "Button (selling)", "default": "Add to cart" },
+    { "type": "text", "id": "close_link_label", "label": "Second button", "default": "Shop protein cakes" },
+    { "type": "url", "id": "close_link", "label": "Second button link" }
+  ],
+  "blocks": [
+    {
+      "type": "photo",
+      "name": "Photo",
+      "limit": 6,
+      "settings": [
+        { "type": "image_picker", "id": "image", "label": "Photo", "info": "Upright photos work best (4:5)." },
+        {
+          "type": "select", "id": "bundled", "label": "Bundled photo (used if none picked)",
+          "options": [
+            { "value": "pocket", "label": "Filled pocket in hand" },
+            { "value": "stack", "label": "Two stacks" },
+            { "value": "fresh", "label": "Fresh from the oven, on a towel" },
+            { "value": "close", "label": "Close-up pile" },
+            { "value": "none", "label": "None" }
+          ],
+          "default": "pocket"
+        },
+        { "type": "text", "id": "alt", "label": "Alt text", "default": "PRO Pita" }
+      ]
+    },
+    {
+      "type": "benefit",
+      "name": "Benefit",
+      "limit": 12,
+      "settings": [
+        { "type": "text", "id": "figure", "label": "Figure or word", "default": "100%" },
+        { "type": "text", "id": "title", "label": "Title", "default": "Sprouted whole spelt flour" },
+        { "type": "text", "id": "text", "label": "Text" },
+        { "type": "checkbox", "id": "highlight", "label": "Highlight (tint)", "default": false }
+      ]
+    },
+    {
+      "type": "detail",
+      "name": "Detail row",
+      "limit": 8,
+      "settings": [
+        { "type": "text", "id": "title", "label": "Title", "default": "What's in it" },
+        { "type": "richtext", "id": "text", "label": "Text" },
+        { "type": "checkbox", "id": "open", "label": "Open by default", "default": false },
+        { "type": "checkbox", "id": "warn", "label": "Allergen styling", "default": false }
+      ]
+    }
+  ],
+  "presets": [{ "name": "PRO Pita page" }]
+}
+{% endschema %}

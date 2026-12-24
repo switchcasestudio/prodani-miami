@@ -59,6 +59,7 @@
         {%- when 'pd-cut-banana.webp' -%}{%- assign cw = 375 -%}{%- assign ch = 954 -%}
         {%- when 'pd-cut-cherry-white.webp' -%}{%- assign cw = 368 -%}{%- assign ch = 950 -%}
         {%- when 'pd-cut-apple.webp' -%}{%- assign cw = 369 -%}{%- assign ch = 945 -%}
+        {%- when 'pd-cut-pita.webp' -%}{%- assign cw = 1600 -%}{%- assign ch = 947 -%}
         {%- else -%}{%- assign cw = 370 -%}{%- assign ch = 950 -%}{%- comment -%} any new upright cut-out: typical tray ratio {%- endcomment -%}
       {%- endcase -%}
       <img class="pd-card__cut" src="{{ fl[4] | asset_url }}" alt="{{ product.title | escape }}" width="{{ cw }}" height="{{ ch }}" loading="lazy">
@@ -74,7 +75,9 @@
          | image_tag: loading: 'lazy', class: 'pd-card__img pd-card__img--alt', alt: '' }}
     {%- endif -%}
     <div class="pd-card__badges">
-      {%- unless product.available -%}<span class="pd-badge pd-badge--out">Sold out</span>{%- endunless -%}
+      {%- comment -%} A product tagged coming-soon (PRO Pita before launch) is not "sold out". {%- endcomment -%}
+      {%- if product.tags contains 'coming-soon' -%}<span class="pd-badge pd-badge--soon">Coming soon</span>
+      {%- else -%}{%- unless product.available -%}<span class="pd-badge pd-badge--out">Sold out</span>{%- endunless -%}{%- endif -%}
       {%- if handles contains 'vegan' -%}<span class="pd-badge pd-badge--vegan">Vegan</span>{%- endif -%}
     </div>
     <span class="pd-card__quick">View treat</span>
