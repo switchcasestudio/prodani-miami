@@ -1,0 +1,39 @@
+{%- comment -%}
+  PRO Pita mention: one compact link to the pita page (Moses 2026-12-27). Used in the
+  homepage hero, under the buttons, and in the shop, above the "All" grid.
+
+  Reads the real product, so it follows the launch by itself:
+    no published product           renders nothing
+    tag `coming-soon` on product   "Coming soon", action = Notify me
+    tag removed and in stock       "New", action = price + Shop
+  Text claims are Dani's own; the calorie figure is her estimate, so it says "about".
+
+  Accepts:
+  - place: {String} 'hero' or 'shop', only changes the layout class
+{%- endcomment -%}
+{%- assign pita = all_products['pro-pita'] -%}
+{%- if pita != blank and pita.title != blank -%}
+  {%- liquid
+    assign pita_soon = true
+    unless pita.tags contains 'coming-soon'
+      if pita.available
+        assign pita_soon = false
+      endif
+    endunless
+  -%}
+  {{ 'prodani-pita-note.css' | asset_url | stylesheet_tag }}
+  <a class="pd-pn pd-pn--{{ place | default: 'shop' }}" href="{{ pita.url }}{% if pita_soon %}#notify{% endif %}">
+    {%- if pita.featured_image != blank -%}
+      <span class="pd-pn__pic">
+        {{ pita.featured_image | image_url: width: 320, height: 320, crop: 'center'
+           | image_tag: alt: '', width: 160, height: 160, widths: '160, 240, 320', sizes: '112px', loading: 'eager', fetchpriority: 'low' }}
+      </span>
+    {%- endif -%}
+    <span class="pd-pn__copy">
+      <span class="pd-pn__tag">{% if pita_soon %}Coming soon{% else %}New{% endif %}</span>
+      <span class="pd-pn__name">{{ pita.title | escape }}</span>
+      <span class="pd-pn__text">Soft sprouted whole spelt pita. About 110 calories each.</span>
+    </span>
+    <span class="pd-pn__go">{% if pita_soon %}Notify me{% else %}{{ pita.price | money }} · Shop{% endif %}</span>
+  </a>
+{%- endif -%}

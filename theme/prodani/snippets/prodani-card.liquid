@@ -47,6 +47,13 @@
       <p class="pd-card__lbl">Protein{% if calories != blank %} · {{ calories }} cal{% endif %}</p>
     </div>
   {%- endif -%}
+  {%- comment -%} PRO Pita has no protein claim: its calories lead, marked as Dani's estimate. {%- endcomment -%}
+  {%- if protein == blank and product.handle == 'pro-pita' -%}
+    <div class="pd-card__lead">
+      <p class="pd-card__big"><b>~110</b></p>
+      <p class="pd-card__lbl">Cal per pita · est.</p>
+    </div>
+  {%- endif -%}
   <div class="pd-card__media">
     {%- if fl[4] != blank -%}
       {%- comment -%} Intrinsic size of each cut-out, so the browser reserves the box (no layout
@@ -135,6 +142,7 @@
 
   <p class="pd-card__price">
     {{- product.price | money -}}
-    {%- render 'prodani-pack-price', variant: product.selected_or_first_available_variant -%}
+    {%- if product.handle == 'pro-pita' -%}<span class="pd-pack__each">5 pitas</span>
+    {%- else -%}{%- render 'prodani-pack-price', variant: product.selected_or_first_available_variant -%}{%- endif -%}
   </p>
 </a>

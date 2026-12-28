@@ -72,12 +72,15 @@ console.log(`\n\x1b[1mTarget:\x1b[0m ${SHOP}  ${LIVE ? '(LIVE storefront)' : `(p
 /* ---------- 1. every route renders ---------- */
 head('1. Routes render (200 + no Liquid error)')
 const products = await raw(`${SHOP}/products.json?limit=250`).then(r => r.json())
+/* The product used for the cart and product-page checks: the first one on sale. A coming-soon
+   product (PRO Pita, 2026-12-27) is published but can't be bought and has its own template. */
+const testProduct = products.products.find(p => p.variants?.some(v => v.available)) || products.products[0]
 const collections = await raw(`${SHOP}/collections.json?limit=250`).then(r => r.json())
 const routes = [
   '/', '/pages/meet-your-baker', '/pages/contact', '/cart', '/search?q=cake',
   '/collections/all-products',
   ...collections.collections.slice(0, 5).map(c => `/collections/${c.handle}`),
-  ...products.products.slice(0, 6).map(p => `/products/${p.handle}`),
+  ...products.products.slice(0, 8).map(p => `/products/${p.handle}`),
   '/no-such-page-404',
 ]
 const pages = {}
@@ -93,7 +96,7 @@ for (const r of routes) {
 
 /* ---------- 2. commerce still works ---------- */
 head('2. Commerce paths')
-const firstVariant = products.products[0]?.variants?.[0]?.id
+const firstVariant = (testProduct?.variants?.find(v => v.available) || testProduct?.variants?.[0])?.id
 if (!firstVariant) bad('no variant found to test'); else {
   /* Shopify redirects the cart AJAX endpoints to an HTML page unless the request
      looks like XHR, which is why a bare fetch here comes back as a document. */
@@ -139,7 +142,7 @@ for (const [name, marker] of [
 
 /* ---------- 3b. the product page carries its reviews ---------- */
 head('3b. Product page reviews')
-const productRoute = routes.find(r => r.startsWith('/products/'))
+const productRoute = testProduct ? `/products/${testProduct.handle}` : undefined
 const productHtml = pages[productRoute]?.html || ''
 /* Judge.me ships a settings <style> block that names every jdgm-* class it owns,
    so a plain substring search finds "jdgm-review-widget" on a page that has no

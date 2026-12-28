@@ -40,6 +40,7 @@
   html:not(.shopify-design-mode) .pd-fh__cake--c{ animation:pd-tray-lead 1.6s cubic-bezier(.23,1,.32,1) 80ms both; }
   html:not(.shopify-design-mode) .pd-fh__p{ animation:pd-fade .8s ease-out 1.35s both; }
   html:not(.shopify-design-mode) .pd-fh__cta{ animation:pd-rise .75s cubic-bezier(.23,1,.32,1) 1.5s both; }
+  html:not(.shopify-design-mode) .pd-pn--hero{ animation:pd-rise .75s cubic-bezier(.23,1,.32,1) 1.7s both; }
   html:not(.shopify-design-mode) .pd-fh__cake--l{ animation:pd-tray 1.2s cubic-bezier(.23,1,.32,1) 1.65s both; }
   html:not(.shopify-design-mode) .pd-fh__cake--r{ animation:pd-tray 1.2s cubic-bezier(.23,1,.32,1) 1.85s both; }
   html:not(.shopify-design-mode) .pd-fh__price{ animation:pd-rise .7s cubic-bezier(.23,1,.32,1) 2.1s both; }

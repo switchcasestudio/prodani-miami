@@ -52,10 +52,17 @@
           {%- assign c = block.settings.collection -%}
           {%- assign live = 0 -%}
           {%- if c != blank -%}{%- assign live = c.products.size -%}{%- endif -%}
+          {%- comment -%} Published but every product is tagged coming-soon (Bread = PRO Pita before
+              launch): the tab opens the collection and still says "Soon". {%- endcomment -%}
+          {%- assign tab_soon = false -%}
+          {%- if live > 0 and live < 5 -%}
+            {%- assign tab_soon = true -%}
+            {%- for tp in c.products -%}{%- unless tp.tags contains 'coming-soon' -%}{%- assign tab_soon = false -%}{%- endunless -%}{%- endfor -%}
+          {%- endif -%}
           {%- assign label = block.settings.label | default: c.title -%}
           {%- if live > 0 -%}
             <a class="pd-filter" href="{{ c.url }}"{% if collection.handle == c.handle %} aria-current="page"{% endif %} {{ block.shopify_attributes }}>
-              {{ label | escape }} <sup>{{ live }}</sup>
+              {{ label | escape }} {% if tab_soon %}<span class="pd-filter__soon">{{ block.settings.soon_label | default: 'Soon' | escape }}</span>{% else %}<sup>{{ live }}</sup>{% endif %}
             </a>
           {%- elsif block.settings.soon_link != blank -%}
             <a class="pd-filter pd-filter--soon" href="{{ block.settings.soon_link }}" {{ block.shopify_attributes }}>
@@ -68,6 +75,8 @@
           {%- endif -%}
         {%- endfor -%}
       </nav>
+      {%- comment -%} PRO Pita, above the "All" grid only (Moses 2026-12-27): its card is the last of the grid. {%- endcomment -%}
+      {%- if on_all and request.page_type == 'collection' -%}{%- render 'prodani-pita-note', place: 'shop' -%}{%- endif -%}
     {%- endif -%}
 
     <div class="pd-grid" data-pd-grid data-pd-rail>

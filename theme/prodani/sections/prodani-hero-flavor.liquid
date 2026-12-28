@@ -124,6 +124,7 @@
           then outlined), instead of a button and an underlined link. {%- endcomment -%}
       <a class="pd-btn pd-btn--ghost pd-fh__alt-btn" href="{{ p.url }}" aria-label="{{ section.settings.cta_label | escape }}: {{ f[0] }} {{ f[1] }}, {{ p.price | money }}">{{ f[0] }} {{ f[1] }} 5-pack · {{ p.price | money }}</a>
     </div>
+    {%- if section.settings.show_pita -%}{%- render 'prodani-pita-note', place: 'hero' -%}{%- endif -%}
     {%- if section.settings.macros != blank -%}
     <ul class="pd-fh__macros">
       {%- assign macros = section.settings.macros | split: ',' -%}
@@ -196,6 +197,7 @@
     { "type": "text", "id": "cta_label", "label": "Flavor-of-the-week link", "default": "Shop the 5-pack" },
     { "type": "text", "id": "cta2_label", "label": "Second button", "default": "See all flavors" },
     { "type": "url", "id": "cta2_link", "label": "Second button link" },
+    { "type": "checkbox", "id": "show_pita", "label": "Show the PRO Pita card under the buttons", "info": "Reads the PRO Pita product. Hidden when that product is not published.", "default": true },
     { "type": "checkbox", "id": "show_marquee", "label": "Flavor-name ticker under the hero", "default": false },
     { "type": "text", "id": "macros", "label": "Chips, comma separated", "default": "0g added sugar, GF gluten free, 10s to warm" }
   ],

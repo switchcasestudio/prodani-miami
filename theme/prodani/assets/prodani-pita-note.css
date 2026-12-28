@@ -1,0 +1,52 @@
+/* PRO Pita mention (snippets/prodani-pita-note.liquid): hero and shop. Macro Bold: white
+   cell, 2px ink rule, square corners; the pita's aqua only behind its picture. */
+.pd-pn{ display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:stretch; box-sizing:border-box; width:100%;
+  background:#fff; border:var(--rule) solid var(--line); color:var(--cocoa); text-decoration:none; transition:background .2s; }
+.pd-pn__pic{ display:block; width:92px; background:#D5EFEC; border-right:var(--rule) solid var(--line); overflow:hidden; }
+.pd-pn__pic img{ display:block; width:100%; height:100%; object-fit:contain; transition:transform .5s var(--ease); }
+.pd-pn__copy{ display:flex; flex-direction:column; justify-content:center; gap:4px; min-width:0; padding:12px 14px; }
+.pd-pn__tag{ font-family:var(--mono); font-size:11px; font-weight:800; letter-spacing:.12em; line-height:1; text-transform:uppercase; color:#12706C; }
+.pd-pn__name{ font-family:var(--script); font-weight:900; font-stretch:70%; font-size:28px; line-height:.95; letter-spacing:-.01em; text-transform:uppercase; }
+.pd-pn__text{ font-size:13px; font-weight:600; line-height:1.35; color:var(--ink-soft); text-wrap:pretty; }
+.pd-pn__go{ align-self:center; margin-right:16px; padding-bottom:3px; white-space:nowrap; border-bottom:2px solid var(--berry);
+  font-family:var(--mono); font-size:12px; font-weight:800; letter-spacing:.1em; line-height:1.2; text-transform:uppercase; }
+.pd-pn:focus-visible{ outline:3px solid var(--berry); outline-offset:3px; }
+@media (hover:hover){ .pd-pn:hover{ background:#D5EFEC; } .pd-pn:hover .pd-pn__pic img{ transform:scale(1.06); } }
+
+/* Hero: a small card under the two buttons. */
+.pd-pn--hero{ max-width:500px; }
+/* Shop: a full-width row between the tabs and the grid. */
+.pd-pn--shop{ margin:0 0 22px; }
+.pd-pn--shop .pd-pn__pic{ width:112px; }
+.pd-pn--shop .pd-pn__name{ font-size:34px; }
+.pd-pn--shop .pd-pn__text{ font-size:15px; }
+.pd-pn--shop .pd-pn__go{ margin-right:24px; }
+
+/* Stacked hero and phones: full width, one line less so the hero keeps its first screen. */
+@media (max-width:900px), (max-aspect-ratio:1/1){ .pd-pn--hero{ max-width:none; } }
+@media (max-width:560px){
+  .pd-pn__pic, .pd-pn--shop .pd-pn__pic{ width:76px; }
+  .pd-pn__copy{ padding:10px 12px; gap:3px; }
+  .pd-pn__name, .pd-pn--shop .pd-pn__name{ font-size:24px; }
+  .pd-pn__go, .pd-pn--shop .pd-pn__go{ margin-right:12px; font-size:11px; letter-spacing:.06em; }
+  .pd-pn--shop .pd-pn__text{ font-size:13px; }
+  /* Hero on phones: one slim row (tag beside the name), and the fan gives up a little height,
+     so Build your box and the pita share the first screen. */
+  .pd-pn--hero .pd-pn__text{ display:none; }
+  .pd-pn--hero .pd-pn__pic{ width:56px; }
+  .pd-pn--hero .pd-pn__copy{ flex-direction:row; align-items:center; justify-content:flex-start; gap:10px; min-height:54px; box-sizing:border-box; padding:6px 10px 6px 12px; }
+  .pd-pn--hero .pd-pn__name{ order:-1; white-space:nowrap; }
+  .pd-pn--hero .pd-pn__tag{ font-size:10px; letter-spacing:.06em; }
+  .pd-fh:has(.pd-pn){ --art-h:min(38svh, 100vw, 760px); padding-bottom:16px; }
+}
+/* iPhone Safari shows about 664px: a little off the fan, the gaps and the buttons, and the
+   whole group (headline, both buttons, pita) sits on the first screen. */
+@media (max-width:560px) and (max-height:760px){
+  .pd-fh:has(.pd-pn){ --art-h:min(35svh, 100vw); }
+  .pd-fh:has(.pd-pn) .pd-fh__foot{ margin-top:12px; gap:10px; }
+  .pd-fh:has(.pd-pn) .pd-fh__cta{ gap:8px; }
+  .pd-fh:has(.pd-pn) .pd-fh__cta .pd-btn{ min-height:48px; height:48px; }
+}
+/* Short laptop screens: the name and the action stay, the sentence goes. */
+@media (min-width:901px) and (max-height:760px), (min-width:901px) and (max-width:1180px){ .pd-pn--hero .pd-pn__text{ display:none; } .pd-pn--hero .pd-pn__pic{ width:76px; } }
+@media (prefers-reduced-motion:reduce){ .pd-pn, .pd-pn__pic img{ transition:none; } }
