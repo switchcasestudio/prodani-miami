@@ -3,6 +3,7 @@
     "pita": {
       "type": "prodani-pita",
       "blocks": {
+        "form": { "type": "shopify://apps/forms/blocks/inline/8744a304-fcb1-4347-b211-bb6b4759a76a", "settings": { "form_id": "1335173", "text_color": "#1A110C", "button_background_color": "#1A110C", "button_label_color": "#FFFFFF", "links_color": "#B0305C", "errors_color": "#B0305C", "text_alignment": "left", "form_alignment": "flex-start", "padding_top": 0, "padding_bottom": 0, "padding_right": 0, "padding_left": 0 } },
         "p1": { "type": "photo", "settings": { "bundled": "pocket", "alt": "A hand holding a PRO Pita filled with chicken, tomato and tahini" } },
         "p2": { "type": "photo", "settings": { "bundled": "stack", "alt": "Two stacks of PRO Pita on baking paper" } },
         "p3": { "type": "photo", "settings": { "bundled": "fresh", "alt": "Freshly baked PRO Pita cooling on a kitchen towel" } },
@@ -23,7 +24,7 @@
         "d3": { "type": "detail", "settings": { "title": "Storage and preparation", "text": "<p><strong>To serve:</strong> enjoy it as it is or warmed. Open the pocket and fill it, tear it for dipping, or add your favorite toppings.</p><p><strong>Storage:</strong> shelf-life testing is in progress. Full storage instructions will be on the pack and on this page when PRO Pita goes on sale.</p>" } },
         "d4": { "type": "detail", "settings": { "title": "Pack size, weight and price", "text": "<p>5 pitas per pack. About 8.8 oz (250 g) net weight, about 50 g per pita. $7.99 per pack.</p>" } }
       },
-      "block_order": ["p1", "p2", "p3", "p4", "b1", "b2", "b3", "b4", "b5", "b6", "b7", "b8", "b9", "d1", "d2", "d3", "d4"],
+      "block_order": ["form", "p1", "p2", "p3", "p4", "b1", "b2", "b3", "b4", "b5", "b6", "b7", "b8", "b9", "d1", "d2", "d3", "d4"],
       "settings": {
         "mode": "soon",
         "product_handle": "pro-pita",

@@ -55,6 +55,20 @@ html .pd-pita__box-title{ margin:0 0 12px; font-size:clamp(30px,3.4vw,44px); lin
 .pd-pita__form-ok{ margin:0; padding:12px 14px; background:var(--pita-bg); color:var(--cocoa); font-weight:800; font-size:15px; line-height:1.4; }
 .pd-pita__form-err{ margin:0; color:var(--berry); font-weight:700; font-size:14px; }
 .pd-pita__form-err ul{ margin:0; padding:0; list-style:none; }
+/* Shopify Forms block: it renders in a shadow root and reads these variables */
+.pd-pita__app{ min-height:218px; }
+.pd-pita__app.is-settled{ min-height:0; }
+.pd-pita__app .pd-pita__form-label{ margin:0 0 12px; }
+.pd-pita__app shopify-forms-embed{
+  --forms-body-font:600 16px/1.4 'Archivo', Helvetica, Arial, sans-serif;
+  --forms-heading-font:900 26px/1 'Archivo', Helvetica, Arial, sans-serif;
+  --forms-base-font-size:16px;
+  --form-field-border:inset 0 0 0 var(--rule) var(--line);
+  --form-field-border-focused:inset 0 0 0 3px var(--berry);
+  --form-field-border-radius:0; --button-border-radius:0;
+  --form-placeholder-color:var(--ink-faint);
+  --inline-container-max-width:100%;
+}
 .pd-pita__min{ margin:14px 0 0; padding-top:12px; border-top:1px solid rgba(26,17,12,.16); font-size:13.5px; line-height:1.45; color:var(--ink-soft); text-wrap:pretty; }
 @media (max-width:480px){
   .pd-pita__form-row .pd-btn{ flex:1 1 100%; margin-left:0; margin-top:calc(var(--rule) * -1); }

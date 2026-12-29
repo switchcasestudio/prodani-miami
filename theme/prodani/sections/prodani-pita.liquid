@@ -2,8 +2,11 @@
   PRO Pita product page (2026-12-21, Dani's email of the same day + her deck "PRO Pita").
   Used by templates/product.pro-pita.json. One page, two states:
 
-    mode = soon  Coming soon: no cart, the action is a notify-me email (native customer
-                 form, customer tag `pro-pita-waitlist`). This is the launch state.
+    mode = soon  Coming soon: no cart, the action is a notify-me email. This is the launch
+                 state. With an app block in the section (Shopify Forms, "PRO Pita waitlist")
+                 that form is shown. The native customer form is the fallback when there is no
+                 block, or when the app sends no form (assets/prodani-pita-form.js). It did not
+                 tag an existing customer in a live test, 2026-12-27.
     mode = sell  Quantity + Add to cart through Dawn's product-form, shown only when the
                  product is in stock. Switch it in the theme editor on launch day.
 
@@ -43,6 +46,7 @@
   assign photos = section.blocks | where: 'type', 'photo'
   assign benefits = section.blocks | where: 'type', 'benefit'
   assign details = section.blocks | where: 'type', 'detail'
+  assign app_forms = section.blocks | where: 'type', '@app'
   assign nut_rows = section.settings.nutrition | newline_to_br | split: '<br />'
   assign ideas = section.settings.fill_ideas | split: ','
   assign form_id = 'pd-pita-form-' | append: section.id
@@ -147,6 +151,41 @@
           <div class="pd-pita__box" id="notify">
             <p class="pd-pita__box-eyebrow">{{ section.settings.notify_eyebrow | escape }}</p>
             <h2 class="pd-pita__box-title">{{ section.settings.notify_heading | escape }}</h2>
+            {%- if app_forms.size > 0 -%}
+              {%- comment -%} The Shopify Forms block (list + email alert per signup). Its texts live in the Forms app. {%- endcomment -%}
+              {%- comment -%}
+                Shopify answers the first form request of a new visitor with an empty list and
+                gives the form about a second later (measured 2026-12-28). The app asks once,
+                so an empty answer is asked again here. Inline: it must run before the app's
+                own script. If all tries are empty, assets/prodani-pita-form.js takes over.
+              {%- endcomment -%}
+              <script>
+                (() => {
+                  const state = (window.pdPitaForms = { answered: false });
+                  const send = window.fetch;
+                  window.fetch = async function (input, init) {
+                    const url = String((input && input.url) || input);
+                    if (!url.includes('forms.shopifyapps.com') || !url.includes('/form_instances')) return send.apply(this, arguments);
+                    try {
+                      let res = await send.call(window, input, init);
+                      for (let i = 0; i < 5 && res.ok && (await res.clone().text()).trim() === '[]'; i++) {
+                        await new Promise((r) => setTimeout(r, 600));
+                        res = await send.call(window, input, init);
+                      }
+                      return res;
+                    } finally {
+                      state.answered = true;
+                    }
+                  };
+                })();
+              </script>
+              <div class="pd-pita__app" data-pita-app>
+                <p class="pd-pita__form-label">{{ section.settings.notify_label | escape }}</p>
+                {%- for block in app_forms -%}{%- render block -%}{%- endfor -%}
+              </div>
+            {%- endif -%}
+            {%- comment -%} Native form: on its own without an app block, else the fallback that the script below shows. {%- endcomment -%}
+            <div class="pd-pita__native" data-pita-native{% if app_forms.size > 0 %} hidden{% endif %}>
             {%- form 'customer', class: 'pd-pita__form', id: 'pd-pita-notify' -%}
               <input type="hidden" name="contact[tags]" value="{{ section.settings.tags | default: 'pro-pita-waitlist' | escape }}">
               <label for="pd-pita-email" class="pd-pita__form-label">{{ section.settings.notify_label | escape }}</label>
@@ -160,6 +199,11 @@
                 <p class="pd-pita__form-err" role="alert">{{ form.errors | default_errors }}</p>
               {%- endif -%}
             {%- endform -%}
+            </div>
+            {%- if app_forms.size > 0 -%}
+              <noscript><style>.pd-pita__app{display:none}.pd-pita__native[hidden]{display:block}</style></noscript>
+              <script src="{{ 'prodani-pita-form.js' | asset_url }}" defer></script>
+            {%- endif -%}
             {%- if min_order > 0 and section.settings.min_note_soon != blank -%}
               <p class="pd-pita__min">{{ section.settings.min_note_soon | replace: '[min]', min_order | escape }}</p>
             {%- endif -%}
@@ -430,6 +474,7 @@
     { "type": "url", "id": "close_link", "label": "Second button link" }
   ],
   "blocks": [
+    { "type": "@app" },
     {
       "type": "photo",
       "name": "Photo",
