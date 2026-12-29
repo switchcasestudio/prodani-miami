@@ -21,7 +21,7 @@
 
         "d1": { "type": "detail", "settings": { "title": "Ingredients", "text": "<p>Sprouted whole spelt flour (wheat), water, psyllium husk, yeast, salt.</p>", "open": true } },
         "d2": { "type": "detail", "settings": { "title": "Allergens", "text": "<p><strong>Contains wheat.</strong> Spelt is a type of wheat and contains gluten. PRO Pita is not gluten-free.</p><p>Made in a kitchen that also handles nuts and other common allergens. Any product may contain traces of them, and we cannot guarantee that a product is free of any allergen. If you have a food allergy, please check with your doctor before eating.</p>", "open": true, "warn": true } },
-        "d3": { "type": "detail", "settings": { "title": "Storage and preparation", "text": "<p><strong>To serve:</strong> enjoy it as it is or warmed. Open the pocket and fill it, tear it for dipping, or add your favorite toppings.</p><p><strong>Storage:</strong> shelf-life testing is in progress. Full storage instructions will be on the pack and on this page when PRO Pita goes on sale.</p>" } },
+        "d3": { "type": "detail", "settings": { "title": "Storage and preparation", "text": "<p><strong>To serve:</strong> enjoy it as it is or warmed. Open the pocket and fill it, tear it for dipping, or add your favorite toppings.</p><p><strong>Storage:</strong> keep frozen.</p><p><strong>Shelf life:</strong> our target is up to 60 days frozen. We will confirm it before PRO Pita goes on sale.</p>" } },
         "d4": { "type": "detail", "settings": { "title": "Pack size, weight and price", "text": "<p>5 pitas per pack. About 8.8 oz (250 g) net weight, about 50 g per pita. $7.99 per pack.</p>" } }
       },
       "block_order": ["form", "p1", "p2", "p3", "p4", "b1", "b2", "b3", "b4", "b5", "b6", "b7", "b8", "b9", "d1", "d2", "d3", "d4"],
@@ -66,7 +66,7 @@
         "nut_heading": "Nutrition facts",
         "nut_flag": "Estimated",
         "nut_note": "These figures are estimated from the recipe and are not yet laboratory verified. The verified Nutrition Facts will replace them.",
-        "nutrition": "Serving size | 1 pita (about 50 g)\nCalories | ~110 | hl\nTotal Fat | ~1g\nTotal Carbohydrate | ~19g\nDietary Fiber | ~5g | sub\nAdded Sugars | 0g | sub\nProtein | ~5g",
+        "nutrition": "Serving size | 1 pita (about 50 g)\nCalories | ~110 | hl\nTotal Fat | ~1g\nTotal Carbohydrate | ~24g\nDietary Fiber | ~5g | sub\nAdded Sugars | 0g | sub\nProtein | ~5g",
         "nut_foot": "~ means approximate. Estimated values, pending verification.",
         "close_heading": "Be first\nto try it.",
         "close_text": "PRO Pita is almost here. Until then, the protein cakes are ready to order.",
